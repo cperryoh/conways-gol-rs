@@ -1,20 +1,17 @@
 use eframe::egui;
 use std::{collections::HashSet, sync::LazyLock};
-use rand::{Rng, RngExt}; // Added for generating noise
-
+use rand::{Rng, RngExt}; 
 const GRID_W: i32 = 150;
 const GRID_H: i32 = 100;
 const CELL_SIZE: i32 = 10;
 const GRID_PAD: i32 = 2;
 const BOTTOM_BUFFER: f32 = 50.0;
 
-// Exact size calculations for the grid canvas area
 static GRID_WIDTH_PX: LazyLock<f32> =
     LazyLock::new(|| (GRID_W * (CELL_SIZE + GRID_PAD) + GRID_PAD) as f32);
 static GRID_HEIGHT_PX: LazyLock<f32> =
     LazyLock::new(|| (GRID_H * (CELL_SIZE + GRID_PAD) + GRID_PAD) as f32);
 
-// Total window size: grid area + spacing for controls at the bottom
 static WINDOW_W: LazyLock<f32> = LazyLock::new(|| *GRID_WIDTH_PX);
 static WINDOW_H: LazyLock<f32> = LazyLock::new(|| *GRID_HEIGHT_PX + BOTTOM_BUFFER);
 
@@ -77,8 +74,7 @@ impl MyApp {
             return;
         }
         self.last_tick_time = tick_time;
-        let mut new_game = self.game; // Copy the grid
-        for y in 0..GRID_H {
+        let mut new_game = self.game;         for y in 0..GRID_H {
             for x in 0..GRID_W {
                 let neighbors = self.check_neighbor_cont(x, y);
                 let current_state = self.game[y as usize][x as usize];
@@ -86,18 +82,15 @@ impl MyApp {
             }
         }
         self.prev_game = self.game;
-        self.game = new_game; // Replace with new generation
-    }
+        self.game = new_game;     }
 }
 
-// feature 2: Modified the default constructor to initialize the grid with random noise
 impl Default for MyApp {
     fn default() -> Self {
         let mut rng = rand::rng();
         let mut initial_grid = [[false; GRID_W as usize]; GRID_H as usize];
 
-        // Fill grid with ~30% alive cells for a good starting layout
-        for y in 0..GRID_H as usize {
+                for y in 0..GRID_H as usize {
             for x in 0..GRID_W as usize {
                 initial_grid[y][x] = rng.random_bool(0.3); 
             }
@@ -140,8 +133,7 @@ impl eframe::App for MyApp {
             let line_color = egui::Color32::BLACK;
             painter.rect_filled(canvas_rect, 0.0, line_color);
 
-            // Handle clicks
-            if response.clicked() {
+                        if response.clicked() {
                 if let Some(mouse_pos) = response.interact_pointer_pos() {
                     let local_x = mouse_pos.x - canvas_rect.min.x;
                     let local_y = mouse_pos.y - canvas_rect.min.y;
@@ -155,7 +147,6 @@ impl eframe::App for MyApp {
                 }
             }
 
-            // Draw cells
             for y in 0..GRID_H {
                 let y_pos =
                     canvas_rect.min.y + (y * (CELL_SIZE + GRID_PAD)) as f32 + GRID_PAD as f32;
@@ -164,9 +155,9 @@ impl eframe::App for MyApp {
                         canvas_rect.min.x + (x * (CELL_SIZE + GRID_PAD)) as f32 + GRID_PAD as f32;
 
                     let cell_color = if self.game[y as usize][x as usize] {
-                        egui::Color32::BLACK // Alive
+                        egui::Color32::BLACK 
                     } else {
-                        egui::Color32::WHITE // Dead
+                        egui::Color32::WHITE 
                     };
 
                     painter.rect_filled(
@@ -186,8 +177,7 @@ impl eframe::App for MyApp {
             ui.horizontal(|ui| {
                 ui.checkbox(&mut self.paused, "Paused");
                 
-                // Feature 1: Clear Button
-                if ui.button("Clear").clicked() {
+                                if ui.button("Clear").clicked() {
                     self.game = [[false; GRID_W as usize]; GRID_H as usize];
                 }
 
